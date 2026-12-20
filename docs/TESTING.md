@@ -34,7 +34,7 @@ Every generated incident has `source: "simulated"` and is assigned from the auth
 
 ## Test isolation
 
-Backend API tests mount routers on ephemeral localhost servers and inject an in-memory incident model. `backend/tests/simulations.test.js` checks all scenarios, threshold/severity behavior, incident deduplication, simulated recovery, validation, authentication, user ownership, bounded output, and that Mongoose remains disconnected. Existing auth and incident tests also use in-memory models. Tests must not import `backend/src/server.js`, read local environment secrets, or connect to live Atlas.
+Backend API tests mount routers on ephemeral localhost servers and inject an in-memory incident model. `backend/tests/simulations.test.js` checks all scenarios, threshold/severity behavior, incident deduplication, simulated recovery, validation, authentication, user ownership, bounded output, and that Mongoose remains disconnected. `backend/tests/db.test.js` injects a fake Mongoose client to verify concurrent connection reuse, reuse after connection, retry after disconnect/failure, and missing-URI handling. Existing auth and incident tests also use in-memory models. Tests must not import `backend/src/server.js`, read local environment secrets, or connect to live Atlas.
 
 Frontend tests use Node's built-in test runner and need no added testing dependencies. They verify the existing token-expiry helper and severity-chart data mapping. The simulator UI consumes the API response for telemetry and events; browser interaction and responsive-layout checks are manual verification tasks.
 
@@ -52,13 +52,12 @@ npm --prefix backend audit
 
 ## Verified results
 
-Verified for this simulator change:
+Latest verified results:
 
-- Backend regression suite: 27 tests passed, 0 failed.
+- Backend regression suite: 30 tests passed, 0 failed, including three fake-Mongoose connection-manager tests.
 - Frontend suite: 5 tests passed, 0 failed.
 - Frontend Vite production build: succeeded, 70 modules transformed.
-- Frontend dependency audit: 0 vulnerabilities.
-- Backend dependency audit: 0 vulnerabilities.
-- Database isolation: simulator tests confirmed the Mongoose connection remained disconnected.
+- Frontend and backend dependency audits: 0 vulnerabilities in each.
+- Database isolation: simulator tests confirmed the Mongoose connection remained disconnected; DB connector tests use only a fake Mongoose client.
 
 Manual browser interaction, including pause/resume/reset and desktop/tablet/mobile layout checks, was not run as part of these automated results.
